@@ -14,13 +14,15 @@ The supplied source did not include a license or attribution record for the lear
 
 ## Quick demo
 
-Requires Docker Desktop with Docker Compose. A clean demo with fictional starter content is created by one command:
+Requires Docker Desktop with Docker Compose. Start the local demo with one command:
 
 ```bash
 sh scripts/demo.sh
 ```
 
 Open `http://127.0.0.1:8000`; set `APP_PORT` if that port is occupied. MySQL is not published on a host port. The demo uses local-only default credentials, which can be overridden with `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` in `.env`.
+
+Repeat the same command to restart or rebuild the app with your existing MySQL data. To intentionally erase all local demo accounts and progress and start from the original seed, run `docker compose down --volumes` and then rerun the demo.
 
 The public seed contains a small original A1 lesson and five placement questions written specifically for this portfolio demo. It is intentionally not a copy of the larger diploma content whose redistribution rights have not been confirmed.
 
@@ -61,4 +63,4 @@ static/                   Styles and scripts
 
 ## Verification
 
-The `scripts/demo.sh` check rebuilds a clean database, waits for the web app, and verifies the starter row counts. GitHub Actions runs the same flow on every push and pull request. Earlier browser checks covered registration, profile loading, sign-out, password sign-in, and rejection of GET logout. This is a portfolio demo, not a production deployment or a complete security certification.
+The `scripts/demo.sh` command starts the app, waits for the home page, and checks that the account and progress tables are accessible. GitHub Actions verifies the initial seed counts and checks that a test learner and their progress survive a stop and restart. Earlier browser checks covered registration, profile loading, sign-out, password sign-in, and rejection of GET logout. This is a portfolio demo, not a production deployment or a complete security certification.

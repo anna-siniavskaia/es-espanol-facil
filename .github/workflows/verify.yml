@@ -10,8 +10,30 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Start clean demo and verify data
+      - name: Start clean demo
         run: sh scripts/demo.sh
+      - name: Verify the demo seed and preserve learner data on restart
+        run: |
+          mysql_demo() {
+            docker compose exec -T db sh -c \
+              'exec mysql -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --batch --skip-column-names "$MYSQL_DATABASE" "$@"' sh "$@"
+          }
+
+          counts=$(mysql_demo < database/check_counts.sql)
+          expected=$(printf 'exercises\t8\ngrammar_topics\t1\nlevels\t5\ntexts\t1\nvocabulary\t6\n')
+          test "$(printf '%s\n' "$counts" | LC_ALL=C sort)" = "$expected"
+
+          mysql_demo <<'SQL'
+          INSERT INTO users (login, email, password_hash)
+          VALUES ('restart_probe', 'probe@example.invalid', 'test-placeholder');
+          INSERT INTO user_progress (user_id, section_type, section_id, status)
+          VALUES (LAST_INSERT_ID(), 'text', 1, 'completed');
+          SQL
+
+          docker compose stop
+          sh scripts/demo.sh
+          progress=$(mysql_demo -e "SELECT p.status FROM user_progress p JOIN users u ON u.id = p.user_id WHERE u.login = 'restart_probe'")
+          test "$progress" = completed
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --no-color
