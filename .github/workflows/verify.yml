@@ -10,8 +10,11 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Start clean demo
-        run: sh scripts/demo.sh
+      - name: Start clean demo on a custom port
+        run: |
+          printf 'APP_PORT=18080\n' > .env
+          sh scripts/demo.sh
+          curl -fsS http://127.0.0.1:18080/ >/dev/null
       - name: Verify the demo seed and preserve learner data on restart
         run: |
           mysql_demo() {

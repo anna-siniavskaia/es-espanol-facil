@@ -20,7 +20,7 @@ Requires Docker Desktop with Docker Compose. Start the local demo with one comma
 sh scripts/demo.sh
 ```
 
-Open `http://127.0.0.1:8000`; set `APP_PORT` if that port is occupied. MySQL is not published on a host port. The demo uses local-only default credentials, which can be overridden with `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` in `.env`.
+Open the URL printed by the script. It defaults to `http://127.0.0.1:8000`. If port 8000 is occupied, set `APP_PORT=8001` in `.env` and rerun the script. MySQL is not published on a host port. The demo uses local-only default credentials, which can be overridden with `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` in `.env`.
 
 Repeat the same command to restart or rebuild the app with your existing MySQL data. To intentionally erase all local demo accounts and progress and start from the original seed, run `docker compose down --volumes` and then rerun the demo.
 
